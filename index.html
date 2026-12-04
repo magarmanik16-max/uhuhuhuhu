@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For Subiska 🌻🌷</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --gold: #ffd479;
+      --rose: #ff7b9c;
+      --cream: #fff8f0;
+      --ink: #311d26;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%, #371c36 0%, #1d1028 52%, #0c0714 100%);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--cream);
+      touch-action: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .aurora-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 173, 112, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 30% 65%, rgba(255, 107, 148, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 72% 28%, rgba(255, 212, 121, 0.10) 0%, transparent 38%);
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at center, transparent 52%, rgba(7, 3, 13, 0.62) 100%);
+    }
+
+    /* =========================================
+       ROMANTIC INTRO GATE (UNLOCKS BGM & BLOOM)
+       ========================================= */
+    #intro-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at center, rgba(24, 12, 34, 0.35) 0%, rgba(10, 5, 18, 0.72) 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+
+    #intro-gate.opened {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .intro-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.18rem;
+      color: rgba(255, 235, 205, 0.85);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.2s forwards;
+    }
+
+    .intro-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.6rem, 9vw, 3.6rem);
+      font-weight: 700;
+      margin: 0 0 26px;
+      background: linear-gradient(135deg, #fff6e5 0%, #ffd479 52%, #ff9eb5 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(255, 180, 110, 0.28));
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.4s forwards;
+    }
+
+    .open-btn {
+      position: relative;
+      border: 1px solid rgba(255, 218, 138, 0.55);
+      border-radius: 999px;
+      padding: 16px 34px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #fffaf2;
+      background: linear-gradient(135deg, rgba(229, 82, 112, 0.88) 0%, rgba(196, 47, 79, 0.92) 100%);
+      box-shadow:
+        0 12px 35px rgba(229, 82, 112, 0.42),
+        0 0 28px rgba(255, 212, 121, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.6s forwards, btnPulse 2.4s ease-in-out 1.5s infinite;
+      transition: transform 0.2s ease;
+    }
+
+    .open-btn:active {
+      transform: scale(0.95);
+    }
+
+    .sound-note {
+      margin-top: 16px;
+      font-size: 0.76rem;
+      color: rgba(255, 232, 204, 0.65);
+      letter-spacing: 0.05em;
+      opacity: 0;
+      animation: fadeUp 0.9s ease 0.8s forwards;
+    }
+
+    /* Top Bar (hidden until opened) */
+    .top-bar {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.4s;
+    }
+
+    .top-bar.visible {
+      opacity: 1;
+    }
+
+    .for-badge {
+      pointer-events: auto;
+      padding: 8px 15px;
+      border-radius: 999px;
+      background: rgba(255, 248, 240, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 212, 121, 0.28);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #ffebc7;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+    }
+
+    .audio-btn {
+      pointer-events: auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 212, 121, 0.28);
+      background: rgba(255, 248, 240, 0.09);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffe9c4;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Light Hint pinned on the 3D Envelope Note */
+    #note-hint {
+      position: fixed;
+      z-index: 12;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.55s ease;
+    }
+
+    #note-hint.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #note-hint.hidden {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .hint-pulse-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 218, 138, 0.9);
+      background: rgba(255, 212, 121, 0.16);
+      box-shadow: 0 0 20px rgba(255, 212, 121, 0.65);
+      display: grid;
+      place-items: center;
+      position: relative;
+      animation: gentleFloat 2.1s ease-in-out infinite;
+    }
+
+    .hint-pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 212, 121, 0.55);
+      animation: rippleOut 1.9s ease-out infinite;
+    }
+
+    .hint-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff6dc;
+      box-shadow: 0 0 12px #ffd479;
+    }
+
+    .hint-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(18, 10, 26, 0.66);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 212, 121, 0.38);
+      color: #ffefc9;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .bottom-whisper {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      font-size: 0.74rem;
+      color: rgba(255, 236, 214, 0.58);
+      letter-spacing: 0.04em;
+      text-align: center;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.8s ease 1s;
+    }
+
+    .bottom-whisper.visible {
+      opacity: 1;
+    }
+
+    /* Apology Letter Modal */
+    #letter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(10, 5, 18, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    #letter-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at top right, rgba(255, 212, 121, 0.18), transparent 45%),
+        linear-gradient(168deg, #fffbf5 0%, #fdf0e2 100%);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 26px 23px 24px;
+      position: relative;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 212, 121, 0.5),
+        inset 0 0 42px rgba(242, 188, 138, 0.2);
+      transform: translateY(30px) scale(0.93);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-overflow-scrolling: touch;
+      user-select: text;
+    }
+
+    #letter-overlay.open .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .close-letter {
+      position: sticky;
+      top: 0;
+      float: right;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(49, 29, 38, 0.08);
+      color: var(--ink);
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .wax-seal {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ee6078 0%, #bd2945 75%, #89162d 100%);
+      color: #ffe9d6;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(189, 41, 69, 0.38), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+    }
+
+    .letter-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: #29161f;
+      line-height: 1.15;
+    }
+
+    .letter-heading span {
+      color: #c83857;
+    }
+
+    .letter-body {
+      font-size: 0.95rem;
+      line-height: 1.74;
+      color: #462c37;
+    }
+
+    .letter-body p {
+      margin: 0 0 13px;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    #letter-overlay.open .letter-body p {
+      animation: paraFade 0.6s ease forwards;
+    }
+    #letter-overlay.open .letter-body p:nth-child(1) { animation-delay: 0.15s; }
+    #letter-overlay.open .letter-body p:nth-child(2) { animation-delay: 0.32s; }
+    #letter-overlay.open .letter-body p:nth-child(3) { animation-delay: 0.49s; }
+    #letter-overlay.open .letter-body p:nth-child(4) { animation-delay: 0.66s; }
+
+    .letter-sign {
+      font-family: 'Caveat', cursive;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #a62845;
+      margin: 14px 0 18px;
+      line-height: 1.15;
+    }
+
+    .letter-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #e55270 0%, #c42f4f 100%);
+      box-shadow: 0 10px 24px rgba(196, 47, 79, 0.35);
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(49, 29, 38, 0.17);
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 500;
+      color: #5e404d;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+    }
+
+    .btn-secondary:active {
+      background: rgba(49, 29, 38, 0.06);
+    }
+
+    .response-toast {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255, 212, 121, 0.25);
+      border: 1px solid rgba(214, 146, 45, 0.4);
+      color: #462917;
+      font-size: 0.91rem;
+      line-height: 1.55;
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { box-shadow: 0 12px 35px rgba(229, 82, 112, 0.42), 0 0 24px rgba(255, 212, 121, 0.25); }
+      50% { box-shadow: 0 14px 42px rgba(229, 82, 112, 0.65), 0 0 38px rgba(255, 212, 121, 0.5); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes rippleOut {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    @keyframes paraFade {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="aurora-glow"></div>
+  <div id="canvas-container"></div>
+  <div class="vignette"></div>
+
+  <!-- ROMANTIC INTRO BUTTON SCREEN -->
+  <div id="intro-gate">
+    <div class="intro-sub">A little piece of my heart, for</div>
+    <h1 class="intro-name">Subiska</h1>
+    <button class="open-btn" id="open-bouquet-btn">Tap to Open 🌻🌷</button>
+    <div class="sound-note">Turn your volume up 🎵</div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar" id="top-bar">
+    <div class="for-badge">For Subiska 🌻🌷</div>
+    <button class="audio-btn" id="audio-toggle" aria-label="Toggle Music">🎵</button>
+  </div>
+
+  <!-- Light Hint pinned on the 3D Envelope Note -->
+  <div id="note-hint" role="button" aria-label="Press here to open letter">
+    <div class="hint-pulse-ring">
+      <div class="hint-dot"></div>
+    </div>
+    <div class="hint-pill">Press here ✨</div>
+  </div>
+
+  <div class="bottom-whisper" id="bottom-whisper">Drag to rotate • Tap the envelope</div>
+
+  <!-- ROMANIZED NEPALI APOLOGY LETTER -->
+  <div id="letter-overlay" aria-hidden="true">
+    <div class="letter-card">
+      <button class="close-letter" id="close-letter" aria-label="Close letter">✕</button>
+      <div class="wax-seal">♥</div>
+
+      <h1 class="letter-heading">Meri <span>Subiska</span>,</h1>
+
+      <div class="letter-body">
+        <p>
+          Malai thaha chha mero galti le timro man dukhyo, ra tyo sochda malai ahile pani ekdamai naramro lagiraheko chha. Timilai hurt garne mero intention kahile pani thiyena, tara ma bata galti bhayo. Sachai, dil batai sorry chhu Subiska.
+        </p>
+        <p>
+          Yo bouquet ma maile <strong>sunflower</strong> ra <strong>tulip</strong> rakheko chhu—sunflower kinaki timi mero jindagi ko ujyalo ra nyano ghaam hau, ani tulip kinaki timi prati mero maya ekdamai sacho ra gahiro chha. Jati nai risayeko bhaye pani, timi mero lagi sadhai sabai bhanda special chhau.
+        </p>
+        <p>
+          Aaja ma kunai bahana banauna chahanna. Timi mero lagi kati important chhau bhanne kura ma aafno behaviour bata dekhauna chahanchu. Timro kura bujhne, dhyan diyera sunne, ra timilai feri kahile pani yesto dukhi huna nadine mero baacha bhayo.
+        </p>
+        <p>
+          Jati bela timro man alik shanta huncha, ekchoti bolau hai... Ma timro haat samayera sabai thik garna chahanchu.
+        </p>
+      </div>
+
+      <div class="letter-sign">
+        Sadhai timrai ♥
+      </div>
+
+      <div class="letter-actions" id="letter-actions">
+        <button class="btn-primary" id="btn-forgive">Maafi diye, aau kura garau 💛</button>
+        <button class="btn-secondary" id="btn-time">Malai ali time chahincha 🌷</button>
+      </div>
+
+      <div class="response-toast" id="response-toast"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================
+    // 1. SOULFUL ROMANTIC BALLAD AUDIO ENGINE (BGM + SFX)
+    // =========================================================
+    class BalladAudio {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.musicBus = null;
+        this.isPlaying = false;
+        this.isMuted = false;
+        this.step = 0;
+
+        // Am7 -> Fmaj7 -> Cmaj7 -> G6 romantic ballad
+        this.chords = [
+          { bass: 110.00, notes: [220.00, 261.63, 329.63, 392.00, 523.25] },
+          { bass: 87.31,  notes: [174.61, 220.00, 261.63, 329.63, 440.00] },
+          { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88, 659.25] },
+          { bass: 98.00,  notes: [196.00, 246.94, 329.63, 392.00, 587.33] }
+        ];
+        this.arpPattern = [0, 1, 2, 3, 4, 3, 2, 1];
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.9;
+        this.master.connect(this.ctx.destination);
+
+        // Dreamy stereo-feel reverb delay
+        const delay = this.ctx.createDelay(1.0);
+        delay.delayTime.value = 0.38;
+        const fb = this.ctx.createGain();
+        fb.gain.value = 0.38;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 1650;
+
+        delay.connect(lp);
+        lp.connect(fb);
+        fb.connect(delay);
+        lp.connect(this.master);
+
+        this.musicBus = this.ctx.createGain();
+        this.musicBus.gain.value = 0.52;
+        this.musicBus.connect(this.master);
+        this.musicBus.connect(delay);
+      }
+
+      startBGM() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.updateButton();
+
+        // Slight delay so bloom SFX shines first, then BGM flows in smoothly
+        setTimeout(() => {
+          this.tick();
+          setInterval(() => this.tick(), 420);
+        }, 320);
+      }
+
+      tick() {
+        if (!this.isPlaying || this.isMuted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const chordIdx = Math.floor(this.step / 8) % this.chords.length;
+        const beatInBar = this.step % 8;
+        const chord = this.chords[chordIdx];
+
+        if (beatInBar === 0) {
+          this.playWarmTone(chord.bass, now, 3.2, 0.11);
+          chord.notes.slice(0, 3).forEach((f, i) => {
+            this.playWarmTone(f, now + i * 0.05, 3.0, 0.032);
+          });
+        }
+
+        const arpNote = chord.notes[this.arpPattern[beatInBar]];
+        this.playPluck(arpNote, now, 1.45, 0.088);
+
+        if (beatInBar === 4) {
+          this.playPluck(chord.notes[4] * 2, now + 0.04, 1.3, 0.028);
+        }
+
+        this.step++;
+      }
+
+      playWarmTone(freq, time, dur, vol) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, time);
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vol, time + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+        osc.connect(g);
+        g.connect(this.musicBus);
+        osc.start(time);
+        osc.stop(time + dur + 0.05);
+      }
+
+      playPluck(freq, time, dur, vol) {
+        const osc = this.ctx.createOscillator();
+        const over = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, time);
+        over.type = 'sine';
+        over.frequency.setValueAtTime(freq * 2, time);
+
+        const overG = this.ctx.createGain();
+        overG.gain.value = 0.2;
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2400, time);
+        filter.frequency.exponentialRampToValueAtTime(700, time + dur);
+
+        g.gain.setValueAtTime(0.0001, time);
+        g.gain.linearRampToValueAtTime(vol, time + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+
+        osc.connect(filter);
+        over.connect(overG);
+        overG.connect(filter);
+        filter.connect(g);
+        g.connect(this.musicBus);
+
+        osc.start(time);
+        over.start(time);
+        osc.stop(time + dur + 0.05);
+        over.stop(time + dur + 0.05);
+      }
+
+      playBloomSFX() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.isMuted) return;
+        const now = this.ctx.currentTime;
+        // Magical ascending harp bloom
+        [329.63, 392.00, 493.88, 523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          this.playPluck(f, now + i * 0.075, 1.8, 0.095);
+        });
+      }
+
+      playOpenSFX() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.isMuted) return;
+
+        const now = this.ctx.currentTime;
+        const len = Math.floor(this.ctx.sampleRate * 0.25);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1800;
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.18, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        src.connect(bp);
+        bp.connect(ng);
+        ng.connect(this.master);
+        src.start(now);
+
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.playPluck(f, now + 0.05 + i * 0.06, 1.4, 0.09);
+        });
+      }
+
+      playCelebrationSFX() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.isMuted) return;
+        const now = this.ctx.currentTime;
+        [523.25, 587.33, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+          this.playPluck(f, now + i * 0.068, 1.9, 0.11);
+        });
+      }
+
+      playGentleChime() {
+        this.init();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        if (this.isMuted) return;
+        const now = this.ctx.currentTime;
+        [440, 523.25, 659.25].forEach((f, i) => {
+          this.playPluck(f, now + i * 0.12, 1.5, 0.075);
+        });
+      }
+
+      toggleMute() {
+        if (!this.ctx) return;
+        this.isMuted = !this.isMuted;
+        this.master.gain.setTargetAtTime(this.isMuted ? 0 : 0.9, this.ctx.currentTime, 0.08);
+        this.updateButton();
+      }
+
+      updateButton() {
+        document.getElementById('audio-toggle').textContent =
+          !this.isPlaying || this.isMuted ? '🔇' : '🎵';
+      }
+    }
+
+    const audio = new BalladAudio();
+    document.getElementById('audio-toggle').addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.toggleMute();
+    });
+
+
+    // =========================================================
+    // 2. THREE.JS SCENE + CINEMATIC BLOOM POST-PROCESSING
+    // =========================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x160c20, 0.036);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    const updateCameraForViewport = () => {
+      const aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = aspect;
+      if (aspect < 0.75) {
+        camera.position.set(0.25, 2.15, 8.7);
+      } else {
+        camera.position.set(0.35, 1.95, 7.1);
+      }
+      camera.updateProjectionMatrix();
+    };
+    updateCameraForViewport();
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const composer = new EffectComposer(renderer);
+    composer.setPixelRatio(dpr);
+    composer.setSize(window.innerWidth, window.innerHeight);
+    composer.addPass(new RenderPass(scene, camera));
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.46,
+      0.62,
+      0.78
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.enablePan = false;
+    controls.minDistance = 4.8;
+    controls.maxDistance = 11.5;
+    controls.minPolarAngle = Math.PI * 0.22;
+    controls.maxPolarAngle = Math.PI * 0.58;
+    controls.target.set(0, 0.88, 0);
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xfff0dd, 0x2e1535, 1.45));
+
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.2);
+    keyLight.position.set(4, 7, 5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xff89ac, 1.35);
+    rimLight.position.set(-5, 4, -4);
+    scene.add(rimLight);
+
+    const warmCoreLight = new THREE.PointLight(0xffcb6b, 1.6, 10);
+    warmCoreLight.position.set(0, 1.8, 2.2);
+    scene.add(warmCoreLight);
+
+
+    // =========================================================
+    // 3. DETAILED 3D BOUQUET (SUNFLOWERS, TULIPS, RUFFLED WRAP, ENVELOPE)
+    // =========================================================
+    const bouquetGroup = new THREE.Group();
+    bouquetGroup.visible = false; // Hidden until she taps "Tap to Open"
+    scene.add(bouquetGroup);
+
+    const bloomItems = [];
+
+    function createStem(start, mid, end, radius = 0.036) {
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+      const geo = new THREE.TubeGeometry(curve, 18, radius, 8, false);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x3b7834, roughness: 0.72 });
+      return new THREE.Mesh(geo, mat);
+    }
+
+    function createLeaf(scale = 1, colorHex = 0x45883c) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.quadraticCurveTo(0.24, 0.25, 0.09, 0.72);
+      shape.quadraticCurveTo(0, 0.88, 0, 0.90);
+      shape.quadraticCurveTo(0, 0.88, -0.09, 0.72);
+      shape.quadraticCurveTo(-0.24, 0.25, 0, 0);
+
+      const geo = new THREE.ShapeGeometry(shape, 12);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        const x = pos.getX(i);
+        pos.setZ(i, -Math.pow(y, 1.75) * 0.2 + Math.abs(x) * 0.14);
+      }
+      geo.computeVertexNormals();
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.58,
+        side: THREE.DoubleSide
+      });
+      const leaf = new THREE.Mesh(geo, mat);
+      leaf.scale.setScalar(scale);
+      return leaf;
+    }
+
+    function createSunflower(headScale = 1) {
+      const head = new THREE.Group();
+
+      const centerGeo = new THREE.SphereGeometry(0.32, 26, 18);
+      centerGeo.scale(1, 1, 0.35);
+      const centerMat = new THREE.MeshStandardMaterial({ color: 0x351a0d, roughness: 0.94 });
+      head.add(new THREE.Mesh(centerGeo, centerMat));
+
+      const seedGeo = new THREE.SphereGeometry(0.019, 6, 6);
+      const seedMatOuter = new THREE.MeshStandardMaterial({
+        color: 0xf4a825,
+        emissive: 0x733a00,
+        emissiveIntensity: 0.55,
+        roughness: 0.5
+      });
+      const seedMatInner = new THREE.MeshStandardMaterial({ color: 0x8f4c16, roughness: 0.8 });
+
+      for (let i = 0; i < 65; i++) {
+        const angle = i * 2.39996;
+        const r = 0.036 * Math.sqrt(i);
+        if (r > 0.30) continue;
+        const seed = new THREE.Mesh(seedGeo, r > 0.18 ? seedMatOuter : seedMatInner);
+        seed.position.set(Math.cos(angle) * r, Math.sin(angle) * r, 0.112 - r * 0.16);
+        head.add(seed);
+      }
+
+      const petalShape = new THREE.Shape();
+      petalShape.moveTo(0, 0);
+      petalShape.quadraticCurveTo(0.095, 0.18, 0.048, 0.45);
+      petalShape.quadraticCurveTo(0, 0.58, 0, 0.59);
+      petalShape.quadraticCurveTo(0, 0.58, -0.048, 0.45);
+      petalShape.quadraticCurveTo(-0.095, 0.18, 0, 0);
+
+      const petalGeo = new THREE.ShapeGeometry(petalShape, 10);
+      const pPos = petalGeo.attributes.position;
+      for (let i = 0; i < pPos.count; i++) {
+        const py = pPos.getY(i);
+        pPos.setZ(i, Math.sin(py * 3.8) * 0.04);
+      }
+      petalGeo.computeVertexNormals();
+
+      const outerMat = new THREE.MeshStandardMaterial({
+        color: 0xffb703,
+        emissive: 0x3b1c00,
+        emissiveIntensity: 0.3,
+        roughness: 0.44,
+        side: THREE.DoubleSide
+      });
+      const innerMat = new THREE.MeshStandardMaterial({
+        color: 0xffd53d,
+        emissive: 0x422400,
+        emissiveIntensity: 0.32,
+        roughness: 0.42,
+        side: THREE.DoubleSide
+      });
+
+      const count = 20;
+      for (let layer = 0; layer < 2; layer++) {
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * Math.PI * 2 + layer * (Math.PI / count);
+          const petal = new THREE.Mesh(petalGeo, layer === 0 ? outerMat : innerMat);
+          const radius = layer === 0 ? 0.27 : 0.25;
+          petal.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, layer === 0 ? -0.012 : 0.025);
+          petal.rotation.z = angle - Math.PI / 2;
+          petal.rotation.x = (layer === 0 ? -0.24 : -0.08) + (Math.random() - 0.5) * 0.07;
+          petal.scale.setScalar(layer === 0 ? 1.0 : 0.87);
+          head.add(petal);
+        }
+      }
+
+      const calyx = new THREE.Mesh(
+        new THREE.ConeGeometry(0.34, 0.22, 14),
+        new THREE.MeshStandardMaterial({ color: 0x386b2f, roughness: 0.8 })
+      );
+      calyx.rotation.x = Math.PI / 2;
+      calyx.position.z = -0.11;
+      head.add(calyx);
+
+      head.scale.setScalar(headScale);
+      return head;
+    }
+
+    function createTulip(colorHex = 0xff7c9c, headScale = 1) {
+      const head = new THREE.Group();
+
+      const petalGeo = new THREE.SphereGeometry(0.22, 18, 18, 0, Math.PI * 0.74, 0, Math.PI * 0.84);
+      petalGeo.scale(0.84, 1.52, 0.62);
+
+      const tulipMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 0.14,
+        roughness: 0.34,
+        metalness: 0.05,
+        side: THREE.DoubleSide
+      });
+
+      for (let i = 0; i < 6; i++) {
+        const isInner = i < 3;
+        const angle = (i % 3) * ((Math.PI * 2) / 3) + (isInner ? 0 : Math.PI / 3);
+        const pivot = new THREE.Group();
+        pivot.rotation.y = angle;
+
+        const petal = new THREE.Mesh(petalGeo, tulipMat);
+        petal.position.set(0, 0.24, isInner ? 0.05 : 0.078);
+        petal.rotation.x = isInner ? -0.06 : -0.17;
+        petal.rotation.y = -Math.PI * 0.37;
+        pivot.add(petal);
+        head.add(pivot);
+      }
+
+      const stamen = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xffe066, emissive: 0xffaa00, emissiveIntensity: 0.6 })
+      );
+      stamen.position.y = 0.22;
+      stamen.scale.set(1, 1.6, 1);
+      head.add(stamen);
+
+      head.scale.setScalar(headScale);
+      return head;
+    }
+
+    function createBabysBreath() {
+      const g = new THREE.Group();
+      const dotGeo = new THREE.SphereGeometry(0.032, 8, 8);
+      const dotMat = new THREE.MeshStandardMaterial({
+        color: 0xfffaf2,
+        emissive: 0xffe5b4,
+        emissiveIntensity: 0.55,
+        roughness: 0.35
+      });
+      for (let i = 0; i < 10; i++) {
+        const m = new THREE.Mesh(dotGeo, dotMat);
+        m.position.set((Math.random() - 0.5) * 0.38, (Math.random() - 0.5) * 0.32, (Math.random() - 0.5) * 0.38);
+        m.scale.setScalar(0.7 + Math.random() * 0.65);
+        g.add(m);
+      }
+      return g;
+    }
+
+    // Place Sunflowers
+    const sunflowerSpecs = [
+      { pos: new THREE.Vector3(-0.48, 2.24, 0.18), look: new THREE.Vector3(-0.9, 2.5, 1.4), scale: 1.06 },
+      { pos: new THREE.Vector3(0.56, 2.10, 0.08),  look: new THREE.Vector3(1.1, 2.3, 1.3),  scale: 0.98 },
+      { pos: new THREE.Vector3(0.02, 2.55, -0.24), look: new THREE.Vector3(0.0, 2.75, 1.25), scale: 1.04 },
+    ];
+    sunflowerSpecs.forEach((spec, idx) => {
+      const start = new THREE.Vector3(spec.pos.x * 0.14, -0.5, spec.pos.z * 0.14);
+      const mid = new THREE.Vector3(spec.pos.x * 0.48, 0.95, spec.pos.z * 0.45);
+      bouquetGroup.add(createStem(start, mid, spec.pos, 0.042));
+
+      const sf = createSunflower(spec.scale);
+      sf.position.copy(spec.pos);
+      sf.lookAt(spec.look);
+      bouquetGroup.add(sf);
+      bloomItems.push({ mesh: sf, targetScale: spec.scale, delay: idx * 0.16 });
+
+      const leaf = createLeaf(0.9, 0x3e7e37);
+      leaf.position.set(spec.pos.x * 0.55, 1.15, spec.pos.z * 0.55 + 0.05);
+      leaf.rotation.set(0.45, idx * 1.4, idx % 2 === 0 ? 0.55 : -0.55);
+      bouquetGroup.add(leaf);
+    });
+
+    // Place Tulips
+    const tulipSpecs = [
+      { pos: new THREE.Vector3(-0.90, 1.70, 0.45), rot: [0.35, 0.2, 0.44],   color: 0xff6b8f, scale: 0.98 },
+      { pos: new THREE.Vector3(0.88, 1.65, 0.48),  rot: [0.32, -0.2, -0.46], color: 0xff8fa8, scale: 0.96 },
+      { pos: new THREE.Vector3(0.02, 1.80, 0.64),  rot: [0.42, 0, 0.04],     color: 0xffe6d8, scale: 1.00 },
+      { pos: new THREE.Vector3(-0.56, 2.00, -0.45),rot: [-0.25, 0.4, 0.35],  color: 0xff5d84, scale: 0.93 },
+      { pos: new THREE.Vector3(0.57, 1.95, -0.42), rot: [-0.22, -0.4, -0.32],color: 0xffadc0, scale: 0.94 },
+      { pos: new THREE.Vector3(-0.24, 1.50, 0.54), rot: [0.48, 0.15, 0.18],  color: 0xff7a9a, scale: 0.90 },
+      { pos: new THREE.Vector3(0.34, 1.52, 0.56),  rot: [0.45, -0.15, -0.22],color: 0xfff2e8, scale: 0.92 },
+    ];
+    tulipSpecs.forEach((spec, idx) => {
+      const start = new THREE.Vector3(spec.pos.x * 0.12, -0.45, spec.pos.z * 0.12);
+      const mid = new THREE.Vector3(spec.pos.x * 0.45, 0.8, spec.pos.z * 0.45);
+      bouquetGroup.add(createStem(start, mid, spec.pos, 0.032));
+
+      const tulip = createTulip(spec.color, spec.scale);
+      tulip.position.copy(spec.pos);
+      tulip.rotation.set(spec.rot[0], spec.rot[1], spec.rot[2]);
+      bouquetGroup.add(tulip);
+      bloomItems.push({ mesh: tulip, targetScale: spec.scale, delay: 0.32 + idx * 0.1 });
+
+      const leaf = createLeaf(0.76, 0x4c9245);
+      leaf.position.set(spec.pos.x * 0.52, 0.95, spec.pos.z * 0.52);
+      leaf.rotation.set(0.3, idx, spec.pos.x > 0 ? -0.35 : 0.35);
+      bouquetGroup.add(leaf);
+    });
+
+    [[-0.4, 1.88, 0.46], [0.44, 1.84, 0.44], [0, 2.18, 0.18], [-0.8, 1.84, 0.04], [0.8, 1.8, 0.04], [0, 1.9, -0.48]]
+      .forEach((p) => {
+        const b = createBabysBreath();
+        b.position.set(p[0], p[1], p[2]);
+        bouquetGroup.add(b);
+      });
+
+    // Ruffled Korean-style florist wrap
+    const wrapGroup = new THREE.Group();
+    bouquetGroup.add(wrapGroup);
+
+    function createRuffledCone(topR, botR, height, colorHex, ruffleAmp = 0.08, waves = 7) {
+      const geo = new THREE.CylinderGeometry(topR, botR, height, 48, 8, true);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const y = pos.getY(i);
+        const t = (y + height / 2) / height;
+        if (t > 0.25) {
+          const angle = Math.atan2(pos.getZ(i), pos.getX(i));
+          const wave = Math.sin(angle * waves) * ruffleAmp * Math.pow(t, 1.6);
+          const radial = 1 + wave;
+          pos.setX(i, pos.getX(i) * radial);
+          pos.setZ(i, pos.getZ(i) * radial);
+          pos.setY(i, y + Math.cos(angle * waves) * 0.055 * Math.pow(t, 2));
+        }
+      }
+      geo.computeVertexNormals();
+      return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.78, side: THREE.DoubleSide }));
+    }
+
+    const outerWrap = createRuffledCone(1.22, 0.25, 1.78, 0xf7e1d1, 0.085, 7);
+    outerWrap.position.y = 0.65;
+    wrapGroup.add(outerWrap);
+
+    const innerTissue = createRuffledCone(1.16, 0.23, 1.74, 0xf2b5c4, 0.075, 9);
+    innerTissue.position.y = 0.72;
+    innerTissue.rotation.y = 0.3;
+    wrapGroup.add(innerTissue);
+
+    const collarMat = new THREE.MeshStandardMaterial({ color: 0xf7e1d1, roughness: 0.8, side: THREE.DoubleSide });
+    for (let i = -2; i <= 2; i++) {
+      const fold = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.22, 18, 1, true), collarMat);
+      fold.position.set(i * 0.36, 1.6 - Math.abs(i) * 0.08, -0.58 + Math.abs(i) * 0.12);
+      fold.rotation.z = -i * 0.22;
+      fold.rotation.x = Math.PI + 0.25;
+      wrapGroup.add(fold);
+    }
+
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.16, 0.78, 24), collarMat);
+    handle.position.y = -0.52;
+    wrapGroup.add(handle);
+
+    const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xcf2e4f, roughness: 0.32, metalness: 0.18 });
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.048, 14, 36), ribbonMat);
+    band.rotation.x = Math.PI / 2;
+    band.position.y = -0.12;
+    wrapGroup.add(band);
+
+    [-1, 1].forEach((dir) => {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.036, 12, 26), ribbonMat);
+      loop.position.set(dir * 0.16, -0.09, 0.30);
+      loop.rotation.z = dir * 0.38;
+      loop.rotation.y = dir * 0.32;
+      loop.scale.set(1.25, 0.85, 0.52);
+      wrapGroup.add(loop);
+
+      const tailCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(dir * 0.04, -0.13, 0.30),
+        new THREE.Vector3(dir * 0.13, -0.32, 0.34),
+        new THREE.Vector3(dir * 0.18, -0.54, 0.29),
+      ]);
+      const tailGeo = new THREE.TubeGeometry(tailCurve, 14, 0.026, 6, false);
+      tailGeo.scale(1.4, 1, 0.35);
+      wrapGroup.add(new THREE.Mesh(tailGeo, ribbonMat));
+    });
+
+    // Mini 3D Envelope with Heart Wax Seal
+    const noteGroup = new THREE.Group();
+    noteGroup.position.set(0.49, 0.94, 0.98);
+    noteGroup.rotation.set(-0.30, 0.28, -0.14);
+    bouquetGroup.add(noteGroup);
+
+    const envMat = new THREE.MeshStandardMaterial({
+      color: 0xfff8ec,
+      emissive: 0xffd479,
+      emissiveIntensity: 0.22,
+      roughness: 0.45
+    });
+    const envMesh = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 0.03), envMat);
+    noteGroup.add(envMesh);
+
+    const flapShape = new THREE.Shape();
+    flapShape.moveTo(-0.29, 0.21);
+    flapShape.lineTo(0.29, 0.21);
+    flapShape.lineTo(0, -0.02);
+    flapShape.closePath();
+    const flapMesh = new THREE.Mesh(
+      new THREE.ShapeGeometry(flapShape),
+      new THREE.MeshStandardMaterial({ color: 0xf9ebd4, emissive: 0xffd479, emissiveIntensity: 0.15, roughness: 0.5 })
+    );
+    flapMesh.position.z = 0.017;
+    noteGroup.add(flapMesh);
+
+    const heartShape = new THREE.Shape();
+    heartShape.moveTo(0, -0.055);
+    heartShape.bezierCurveTo(0.06, -0.01, 0.08, 0.045, 0.038, 0.065);
+    heartShape.bezierCurveTo(0.015, 0.075, 0, 0.05, 0, 0.035);
+    heartShape.bezierCurveTo(0, 0.05, -0.015, 0.075, -0.038, 0.065);
+    heartShape.bezierCurveTo(-0.08, 0.045, -0.06, -0.01, 0, -0.055);
+
+    const heartSealGeo = new THREE.ExtrudeGeometry(heartShape, {
+      depth: 0.015, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2
+    });
+    const sealMesh = new THREE.Mesh(
+      heartSealGeo,
+      new THREE.MeshStandardMaterial({ color: 0xd92b4c, emissive: 0x800e23, emissiveIntensity: 0.55, roughness: 0.3 })
+    );
+    sealMesh.position.set(0, -0.01, 0.018);
+    noteGroup.add(sealMesh);
+
+    const pick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.012, 0.65, 8),
+      new THREE.MeshStandardMaterial({ color: 0xbda07a, roughness: 0.8 })
+    );
+    pick.position.set(0, -0.45, -0.015);
+    noteGroup.add(pick);
+
+    const noteAnchor = new THREE.Object3D();
+    noteAnchor.position.set(0, 0.02, 0.06);
+    noteGroup.add(noteAnchor);
+
+
+    // =========================================================
+    // 4. VFX: STARRY BOKEH SKY, GOLDEN FIREFLIES, PETALS & 3D HEARTS
+    // =========================================================
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 64;
+    glowCanvas.height = 64;
+    const gCtx = glowCanvas.getContext('2d');
+    const grad = gCtx.createRadialGradient(32, 32, 2, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(255, 244, 196, 1)');
+    grad.addColorStop(0.35, 'rgba(255, 200, 110, 0.68)');
+    grad.addColorStop(1, 'rgba(255, 180, 90, 0)');
+    gCtx.fillStyle = grad;
+    gCtx.fillRect(0, 0, 64, 64);
+    const glowTex = new THREE.CanvasTexture(glowCanvas);
+
+    const starCount = 160;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 26;
+      starPos[i * 3 + 1] = Math.random() * 14 - 3;
+      starPos[i * 3 + 2] = -6 - Math.random() * 14;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+      size: 0.24, map: glowTex, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    scene.add(stars);
+
+    const ffCount = 85;
+    const ffGeo = new THREE.BufferGeometry();
+    const ffPos = new Float32Array(ffCount * 3);
+    const ffSpeed = [];
+    for (let i = 0; i < ffCount; i++) {
+      ffPos[i * 3] = (Math.random() - 0.5) * 8.5;
+      ffPos[i * 3 + 1] = Math.random() * 6.5 - 1.5;
+      ffPos[i * 3 + 2] = (Math.random() - 0.5) * 6.5;
+      ffSpeed.push({ y: 0.0022 + Math.random() * 0.004, phase: Math.random() * Math.PI * 2, amp: 0.002 + Math.random() * 0.004 });
+    }
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    scene.add(new THREE.Points(ffGeo, new THREE.PointsMaterial({
+      size: 0.19, map: glowTex, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false
+    })));
+
+    const fallingPetals = [];
+    const petalColors = [0xff7b9c, 0xffd166, 0xffb3c6, 0xffe8d6];
+    const petalGeo = new THREE.PlaneGeometry(0.11, 0.16);
+    for (let i = 0; i < 30; i++) {
+      const m = new THREE.Mesh(petalGeo, new THREE.MeshBasicMaterial({
+        color: petalColors[i % petalColors.length], side: THREE.DoubleSide, transparent: true, opacity: 0.78
+      }));
+      m.position.set((Math.random() - 0.5) * 8.5, Math.random() * 7, (Math.random() - 0.5) * 6);
+      m.userData = { fall: 0.008 + Math.random() * 0.01, phase: Math.random() * Math.PI * 2, rot: (Math.random() - 0.5) * 0.04 };
+      scene.add(m);
+      fallingPetals.push(m);
+    }
+
+    const burstParticles = [];
+    const miniHeartGeo = new THREE.ShapeGeometry(heartShape);
+    miniHeartGeo.scale(1.6, 1.6, 1.6);
+
+    function spawnCelebrationBurst(count = 85, originY = 1.45) {
+      for (let i = 0; i < count; i++) {
+        const isHeart = i % 3 === 0;
+        const m = new THREE.Mesh(
+          isHeart ? miniHeartGeo : petalGeo,
+          new THREE.MeshBasicMaterial({
+            color: isHeart ? 0xff4d6d : petalColors[i % petalColors.length],
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 1
+          })
+        );
+        m.position.set(0, originY, 0.45);
+        const angle = Math.random() * Math.PI * 2;
+        const spd = 0.04 + Math.random() * 0.1;
+        m.userData = {
+          vx: Math.cos(angle) * spd,
+          vy: 0.055 + Math.random() * 0.11,
+          vz: Math.sin(angle) * spd,
+          life: 1.0
+        };
+        scene.add(m);
+        burstParticles.push(m);
+      }
+    }
+
+
+    // =========================================================
+    // 5. INTRO OPEN TRIGGER + ENVELOPE + NEPALI LETTER
+    // =========================================================
+    const introGate = document.getElementById('intro-gate');
+    const openBouquetBtn = document.getElementById('open-bouquet-btn');
+    const topBar = document.getElementById('top-bar');
+    const bottomWhisper = document.getElementById('bottom-whisper');
+    const noteHint = document.getElementById('note-hint');
+    const letterOverlay = document.getElementById('letter-overlay');
+    const closeLetterBtn = document.getElementById('close-letter');
+    const btnForgive = document.getElementById('btn-forgive');
+    const btnTime = document.getElementById('btn-time');
+    const responseToast = document.getElementById('response-toast');
+    const letterActions = document.getElementById('letter-actions');
+
+    let bouquetOpened = false;
+    let bloomStartTime = 0;
+    let isLetterOpen = false;
+    let hintShown = false;
+
+    const clock = new THREE.Clock();
+
+    // Start flowers tiny before bloom
+    bloomItems.forEach((f) => f.mesh.scale.setScalar(0.001));
+    bouquetGroup.position.y = -2.4;
+    bouquetGroup.rotation.y = -0.65;
+
+    // When Subiska taps "Tap to Open 🌻🌷" -> starts music + brings up bouquet!
+    openBouquetBtn.addEventListener('click', () => {
+      if (bouquetOpened) return;
+      bouquetOpened = true;
+      if (navigator.vibrate) navigator.vibrate(25);
+
+      // Guaranteed audio start inside direct click gesture
+      audio.playBloomSFX();
+      audio.startBGM();
+
+      introGate.classList.add('opened');
+      topBar.classList.add('visible');
+      bottomWhisper.classList.add('visible');
+
+      bouquetGroup.visible = true;
+      bloomStartTime = clock.getElapsedTime();
+      spawnCelebrationBurst(32, 0.9);
+    });
+
+    function openLetter() {
+      if (!bouquetOpened || isLetterOpen) return;
+      isLetterOpen = true;
+      if (navigator.vibrate) navigator.vibrate(20);
+      audio.playOpenSFX();
+      noteHint.classList.add('hidden');
+      letterOverlay.classList.add('open');
+      letterOverlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLetter() {
+      isLetterOpen = false;
+      letterOverlay.classList.remove('open');
+      letterOverlay.setAttribute('aria-hidden', 'true');
+      if (hintShown) noteHint.classList.remove('hidden');
+    }
+
+    noteHint.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openLetter();
+    });
+
+    closeLetterBtn.addEventListener('click', closeLetter);
+    letterOverlay.addEventListener('click', (e) => {
+      if (e.target === letterOverlay) closeLetter();
+    });
+
+    // Raycast tap directly on 3D envelope
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!bouquetOpened || isLetterOpen) return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      if (raycaster.intersectObjects([envMesh, flapMesh, sealMesh], false).length > 0) {
+        openLetter();
+      }
+    });
+
+    btnForgive.addEventListener('click', () => {
+      if (navigator.vibrate) navigator.vibrate([25, 40, 35]);
+      audio.playCelebrationSFX();
+      spawnCelebrationBurst(85, 1.45);
+      letterActions.style.display = 'none';
+      responseToast.style.display = 'block';
+      responseToast.innerHTML =
+        '<strong>Thank you so much, Subiska 🌻💛</strong><br/>Ahile nai malai message ya call gara na—ma timrai lagi parkhirachhu!';
+      setTimeout(closeLetter, 2700);
+    });
+
+    btnTime.addEventListener('click', () => {
+      audio.playGentleChime();
+      letterActions.style.display = 'none';
+      responseToast.style.display = 'block';
+      responseToast.innerHTML =
+        '<strong>Thik chha, Subiska 🌷</strong><br/>Timilai jati time chahincha aaramle leu. Kunai pressure chhaina—ma sadhai yehi chhu timro lagi.';
+    });
+
+
+    // =========================================================
+    // 6. ANIMATION LOOP
+    // =========================================================
+    const tempVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      if (bouquetOpened) {
+        const bElapsed = Math.max(0, elapsed - bloomStartTime);
+
+        const riseT = Math.min(bElapsed / 1.55, 1);
+        const easeOut = 1 - Math.pow(1 - riseT, 3);
+        bouquetGroup.position.y = THREE.MathUtils.lerp(-2.4, -0.35, easeOut);
+
+        if (riseT >= 1) {
+          bouquetGroup.position.y = -0.35 + Math.sin(bElapsed * 1.15) * 0.035;
+          bouquetGroup.rotation.z = Math.sin(bElapsed * 0.78) * 0.018;
+        } else {
+          bouquetGroup.rotation.y = THREE.MathUtils.lerp(-0.65, 0.06, easeOut);
+        }
+
+        // Staggered spring bloom of sunflowers & tulips
+        bloomItems.forEach((item) => {
+          const t = Math.max(0, Math.min((bElapsed - item.delay) / 0.85, 1));
+          const spring = t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1;
+          item.mesh.scale.setScalar(Math.max(0.001, item.targetScale * spring));
+        });
+
+        envMat.emissiveIntensity = 0.2 + Math.sin(bElapsed * 3.1) * 0.12;
+
+        if (!hintShown && bElapsed > 1.45) {
+          hintShown = true;
+          noteHint.classList.add('visible');
+        }
+
+        if (hintShown && !isLetterOpen) {
+          noteAnchor.getWorldPosition(tempVec);
+          tempVec.project(camera);
+          if (tempVec.z > 1) {
+            noteHint.style.opacity = '0';
+            noteHint.style.pointerEvents = 'none';
+          } else {
+            noteHint.style.left = `${(tempVec.x * 0.5 + 0.5) * window.innerWidth}px`;
+            noteHint.style.top = `${(-tempVec.y * 0.5 + 0.5) * window.innerHeight}px`;
+            noteHint.style.opacity = '1';
+            noteHint.style.pointerEvents = 'auto';
+          }
+        }
+      }
+
+      // Background sky & particles always alive even before opening
+      const fArr = ffGeo.attributes.position.array;
+      for (let i = 0; i < ffCount; i++) {
+        const s = ffSpeed[i];
+        fArr[i * 3 + 1] += s.y;
+        fArr[i * 3] += Math.sin(elapsed + s.phase) * s.amp;
+        if (fArr[i * 3 + 1] > 5.2) fArr[i * 3 + 1] = -1.5;
+      }
+      ffGeo.attributes.position.needsUpdate = true;
+
+      stars.rotation.y = elapsed * 0.008;
+
+      fallingPetals.forEach((p) => {
+        p.position.y -= p.userData.fall;
+        p.position.x += Math.sin(elapsed + p.userData.phase) * 0.004;
+        p.rotation.x += p.userData.rot;
+        p.rotation.y += p.userData.rot * 0.8;
+        if (p.position.y < -2.3) {
+          p.position.y = 5.3;
+          p.position.x = (Math.random() - 0.5) * 8.5;
+        }
+      });
+
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.position.x += b.userData.vx;
+        b.position.y += b.userData.vy;
+        b.position.z += b.userData.vz;
+        b.userData.vy -= 0.0022;
+        b.rotation.x += 0.07;
+        b.rotation.z += 0.05;
+        b.userData.life -= 0.0075;
+        b.material.opacity = Math.max(0, b.userData.life);
+        if (b.userData.life <= 0) {
+          scene.remove(b);
+          burstParticles.splice(i, 1);
+        }
+      }
+
+      controls.update();
+      composer.render();
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      updateCameraForViewport();
+      const newDpr = Math.min(window.devicePixelRatio, 2);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(newDpr);
+      composer.setSize(window.innerWidth, window.innerHeight);
+      composer.setPixelRatio(newDpr);
+    });
+  </script>
+</body>
+</html>
